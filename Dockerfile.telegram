@@ -1,0 +1,5 @@
+FROM python:3.11-slim
+WORKDIR /app
+COPY telegram-bot.py .
+EXPOSE 5001
+CMD ["python3", "telegram-bot.py"]

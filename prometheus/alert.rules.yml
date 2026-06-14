@@ -1,0 +1,38 @@
+groups:
+  - name: server_alerts
+    rules:
+      - alert: HighCPUUsage
+        expr: 100 - (avg by(instance) (rate(node_cpu_seconds_total{mode="idle"}[2m])) * 100) > 80
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "CPU usage tinggi di {{ $labels.instance }}"
+          description: "CPU usage {{ $value | printf \"%.1f\" }}% sudah lebih dari 2 menit"
+
+      - alert: HighMemoryUsage
+        expr: (1 - (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)) * 100 > 85
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Memory hampir penuh di {{ $labels.instance }}"
+          description: "Memory usage {{ $value | printf \"%.1f\" }}%"
+
+      - alert: DiskSpaceLow
+        expr: (1 - (node_filesystem_avail_bytes{fstype!="tmpfs"} / node_filesystem_size_bytes{fstype!="tmpfs"})) * 100 > 80
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Disk hampir penuh di {{ $labels.instance }}"
+          description: "Disk {{ $labels.mountpoint }} usage {{ $value | printf \"%.1f\" }}%"
+
+      - alert: InstanceDown
+        expr: up == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Instance mati: {{ $labels.instance }}"
+          description: "{{ $labels.job }} sudah down lebih dari 1 menit"
